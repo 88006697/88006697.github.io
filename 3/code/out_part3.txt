@@ -1,0 +1,17 @@
+mean [5.84333333 3.054      3.75866667 1.19866667]
+variance of each feature [0.686 0.188 3.113 0.582]
+
+PCA axes (rows are PC1..PC4, columns are ['sepal length', 'sepal width', 'petal length', 'petal width'] )
+[[ 0.3616 -0.0823  0.8566  0.3588]
+ [ 0.6565  0.7297 -0.1758 -0.0747]
+ [-0.581   0.5964  0.0725  0.5491]
+ [ 0.3173 -0.3241 -0.4797  0.7511]]
+
+eigenvalues of the covariance matrix [4.2248 0.2422 0.0785 0.0237]
+explained variance ratio [0.9246 0.053  0.0172 0.0052]
+
+LOO 5-NN errors (out of 150) using the top k PCs
+1 13
+2 5
+3 5
+4 5

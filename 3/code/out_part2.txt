@@ -1,0 +1,36 @@
+data (150, 4)
+
+feature ranges (cm) per class: min max
+sepal length
+   setosa 4.3 5.8
+   versicolor 4.9 7.0
+   virginica 4.9 7.9
+sepal width
+   setosa 2.3 4.4
+   versicolor 2.0 3.4
+   virginica 2.2 3.8
+petal length
+   setosa 1.0 1.9
+   versicolor 3.0 5.1
+   virginica 4.5 6.9
+petal width
+   setosa 0.1 0.6
+   versicolor 1.0 1.8
+   virginica 1.4 2.5
+
+LOO 5-NN errors (out of 150) for each subset of features
+['sepal length'] 55
+['sepal width'] 65
+['petal length'] 8
+['petal width'] 6
+['sepal length', 'sepal width'] 38
+['sepal length', 'petal length'] 10
+['sepal length', 'petal width'] 6
+['sepal width', 'petal length'] 8
+['sepal width', 'petal width'] 8
+['petal length', 'petal width'] 6
+['sepal length', 'sepal width', 'petal length'] 7
+['sepal length', 'sepal width', 'petal width'] 8
+['sepal length', 'petal length', 'petal width'] 6
+['sepal width', 'petal length', 'petal width'] 6
+['sepal length', 'sepal width', 'petal length', 'petal width'] 5

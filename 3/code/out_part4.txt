@@ -1,0 +1,10 @@
+||Xc||_F^2 = 680.8244
+total variance = ||Xc||_F^2 / (n-1) = 4.5693
+
+k, ||Xc - Xhat||_F^2, variance explained = 1 - ||Xc - Xhat||_F^2 / ||Xc||_F^2
+1 51.3231 0.9246
+2 15.2288 0.9776
+3 3.5288 0.9948
+4 0.0 1.0
+
+sklearn cumulative explained_variance_ratio_ [0.9246 0.9776 0.9948 1.    ]
