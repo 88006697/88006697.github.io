@@ -1,0 +1,44 @@
+Random agent
+  cumulative reward after 60 episodes: -599.8
+  episodes 1-20   goal 0.0  lava 0.91  limit 0.08  steps 95.3
+  episodes 41-60  goal 0.0  lava 0.94  limit 0.06  steps 90.6
+Q-learning default (epsilon 0.1, alpha 0.2, uniform)
+  cumulative reward after 60 episodes: -486.6
+  episodes 1-20   goal 0.08  lava 0.86  limit 0.07  steps 79.3
+  episodes 41-60  goal 0.34  lava 0.65  limit 0.02  steps 71.5
+Q-learning epsilon 0.01
+  cumulative reward after 60 episodes: -487.7
+  episodes 1-20   goal 0.09  lava 0.82  limit 0.09  steps 84.3
+  episodes 41-60  goal 0.32  lava 0.68  limit 0.0  steps 65.4
+Q-learning epsilon 0.5
+  cumulative reward after 60 episodes: -362.2
+  episodes 1-20   goal 0.02  lava 0.97  limit 0.01  steps 56.3
+  episodes 41-60  goal 0.12  lava 0.87  limit 0.01  steps 51.6
+Q-learning epsilon 0.99
+  cumulative reward after 60 episodes: -560.4
+  episodes 1-20   goal 0.01  lava 0.92  limit 0.07  steps 83.4
+  episodes 41-60  goal 0.01  lava 0.94  limit 0.06  steps 84.7
+Q-learning epsilon 1
+  cumulative reward after 60 episodes: -583.7
+  episodes 1-20   goal 0.0  lava 0.92  limit 0.07  steps 92.4
+  episodes 41-60  goal 0.0  lava 0.94  limit 0.06  steps 85.5
+Q-learning epsilon 0
+  cumulative reward after 60 episodes: -494.5
+  episodes 1-20   goal 0.09  lava 0.83  limit 0.08  steps 85.2
+  episodes 41-60  goal 0.34  lava 0.64  limit 0.01  steps 66.8
+Q-learning alpha 0.01
+  cumulative reward after 60 episodes: -717.9
+  episodes 1-20   goal 0.04  lava 0.79  limit 0.17  steps 111.1
+  episodes 41-60  goal 0.05  lava 0.81  limit 0.14  steps 112.0
+Q-learning alpha 0.5
+  cumulative reward after 60 episodes: -373.9
+  episodes 1-20   goal 0.18  lava 0.79  limit 0.04  steps 72.8
+  episodes 41-60  goal 0.44  lava 0.56  limit 0.0  steps 42.6
+Q-learning alpha 0.99
+  cumulative reward after 60 episodes: -279.6
+  episodes 1-20   goal 0.17  lava 0.8  limit 0.03  steps 65.7
+  episodes 41-60  goal 0.52  lava 0.48  limit 0.0  steps 19.8
+Q-learning softmax
+  cumulative reward after 60 episodes: -566.0
+  episodes 1-20   goal 0.02  lava 0.93  limit 0.05  steps 80.3
+  episodes 41-60  goal 0.06  lava 0.83  limit 0.1  steps 91.2

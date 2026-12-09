@@ -1,0 +1,92 @@
+training documents: 9531 Counter({'pos': 4847, 'neg': 4684})
+evaluation documents: 2383 Counter({'neg': 1230, 'pos': 1153})
+vocabulary size: 52392
+P(pos) = 0.5086
+P(neg) = 0.4914
+
+sanity check 1
+['great'] pos 0.0013212141496043825
+['great'] neg 0.0005283997934747295
+['bad'] pos 0.00017230368700664423
+['bad'] neg 0.0004547440646873432
+
+sanity check 2
+top-quality in training vocabulary: False
+['a', 'top-quality', 'performance'] pos -12.807858361140351
+['a', 'top-quality', 'performance'] neg -13.486891735775352
+
+classify_nb on small documents
+['great'] pos
+['bad'] neg
+['i', 'love', 'it'] pos
+['waste', 'of', 'money'] neg
+['a', 'top-quality', 'performance'] pos
+['not', 'bad'] neg
+
+accuracy on the evaluation set: 0.8154
+misclassified: 440 of 2383
+true pos guessed neg: 246
+true neg guessed pos: 194
+
+evaluation documents with 40 words or less: 373
+misclassified ones: 64
+
+true label: pos  guess: neg  P(guess | doc) = 0.9997  words: 37
+i bought zonealarm internet security suite for the included zonealarm pro firewall ( it cost much less that way ) . if i did n't already have norton antivirus , i 'd use the antivirus , too
+towards neg: [(-2.98, 'zonealarm'), (-1.57, 'antivirus'), (-1.39, 'norton'), (-0.5, 'internet')]
+towards pos: [(0.64, 'suite'), (0.61, 'included'), (0.35, 'use'), (0.17, '(')]
+not in training vocabulary: []
+
+true label: pos  guess: neg  P(guess | doc) = 0.9958  words: 35
+this movie is a reallllllllllllly scary movie . the only part i did n't like was that pervert mikks in the beginning . be warned of grossness . that is all i need to say
+towards neg: [(-1.58, 'warned'), (-1.39, 'pervert'), (-0.52, 'scary'), (-0.48, 'did')]
+towards pos: [(0.25, 'is'), (0.24, 'need'), (0.15, 'part'), (0.11, 'in')]
+not in training vocabulary: ['reallllllllllllly', 'mikks', 'grossness']
+
+true label: pos  guess: neg  P(guess | doc) = 0.9913  words: 40
+excellent service , and the product worked extremely well . the only criticism i would have is the cost of postage . it was ridiculous , the product came in a big parcel , and inside was a dvd .
+towards neg: [(-2.57, 'postage'), (-2.04, 'ridiculous'), (-1.12, 'service'), (-0.62, 'was')]
+towards pos: [(1.48, 'excellent'), (0.69, 'parcel'), (0.44, 'well'), (0.31, 'and')]
+not in training vocabulary: []
+
+true label: pos  guess: neg  P(guess | doc) = 0.9775  words: 37
+i needed this for my new macbook laptop that will give me apple and windows on the same machine . the laptop works fine , the pocketbook is thinner . you do what you have to do
+towards neg: [(-1.26, 'apple'), (-0.94, 'laptop'), (-0.69, 'do'), (-0.68, 'machine')]
+towards pos: [(1.09, 'macbook'), (0.45, 'works'), (0.15, 'and'), (0.14, 'you')]
+not in training vocabulary: ['pocketbook']
+
+true label: pos  guess: neg  P(guess | doc) = 0.9763  words: 15
+this was not a waste of brad 's time or mine . good job !
+towards neg: [(-2.35, 'waste'), (-1.51, 'brad'), (-0.45, 'not'), (-0.31, 'was')]
+towards pos: [(0.91, 'job'), (0.11, 'good'), (0.1, "'s"), (0.09, 'of')]
+not in training vocabulary: []
+
+true label: neg  guess: pos  P(guess | doc) = 0.9498  words: 28
+was not impressed . narrow scoped , personal reflections , applications limited . i also read the male companion book wild at heart and was also not impressed
+towards neg: [(-0.89, 'not'), (-0.85, 'male'), (-0.7, 'reflections'), (-0.7, 'scoped')]
+towards pos: [(2.1, 'impressed'), (1.18, 'companion'), (1.0, 'heart'), (0.9, 'also')]
+not in training vocabulary: []
+
+true label: neg  guess: pos  P(guess | doc) = 0.9457  words: 12
+this lifts your heart to god as you listen . beautifully done
+towards neg: [(-0.35, 'god'), (-0.06, 'to'), (-0.03, '.'), (-0.03, 'this')]
+towards pos: [(1.6, 'beautifully'), (1.0, 'heart'), (0.22, 'listen'), (0.22, 'as')]
+not in training vocabulary: ['lifts']
+
+true label: neg  guess: pos  P(guess | doc) = 0.9284  words: 18
+the mirror 's light is quite dim and the magnification ( 5x ) is inadequate for most purposes
+towards neg: [(-0.57, 'inadequate'), (-0.41, 'dim'), (0.08, 'the'), (0.1, "'s")]
+towards pos: [(0.63, 'purposes'), (0.48, 'light'), (0.41, 'mirror'), (0.4, '5x')]
+not in training vocabulary: []
+
+true label: neg  guess: pos  P(guess | doc) = 0.9215  words: 26
+this cd is awesome from beginning to end . i really enjoy listening to this type of music . this cd is a must have .
+towards neg: [(-0.18, 'beginning'), (-0.13, 'i'), (-0.11, 'to'), (-0.09, '.')]
+towards pos: [(1.17, 'awesome'), (0.76, 'enjoy'), (0.25, 'is'), (0.19, 'really')]
+not in training vocabulary: []
+
+true label: neg  guess: pos  P(guess | doc) = 0.9112  words: 30
+boy , this is way too much to pay for a hood on this lens . it 's a great a lens , but this is hardly worth the price
+towards neg: [(-0.86, 'pay'), (-0.84, 'hardly'), (-0.3, 'too'), (-0.16, 'but')]
+towards pos: [(1.65, 'lens'), (0.88, 'great'), (0.8, 'hood'), (0.62, 'price')]
+not in training vocabulary: []

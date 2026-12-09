@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYDE 572 Assignment 4</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<h1>SYDE 572 Assignment 4</h1>
+<p>Kevin Fan, 21005203</p>
+
+<nav><a href="../index.html">Home</a></nav>
+
+
+<h2>Data</h2>
+
+<p>I read <code>all_sentiment_shuffled.txt</code> with the
+<code>read_documents</code> function from the handout. Each document is the list
+of tokens after the first three columns, and its label is the pos or neg column.
+The file is already shuffled, so the split is the one in the handout: the first
+80% of the lines are the training set (9531 documents, 4847 pos and 4684 neg) and
+the last 20% are the evaluation set (2383 documents, 1153 pos and 1230 neg).</p>
+
+
+<h2>Estimating the parameters</h2>
+
+<p><code>train_nb(documents, labels, alpha=1)</code> counts the number of
+training documents with each label, N<sub>c</sub>, and how many times each word w
+appears in the documents with that label, count(w, c). From these it computes</p>
+
+<p>P(c) = N<sub>c</sub> / N</p>
+
+<p>P(w | c) = (count(w, c) + &alpha;) / (T<sub>c</sub> + &alpha;V)</p>
+
+<p>where N is the number of training documents, T<sub>c</sub> is the total number
+of words in the training documents with label c, and V is the number of different
+words in the training set (52392). The function returns the logs of these
+probabilities in two dictionaries. The priors are P(pos) = 0.5086 and
+P(neg) = 0.4914. The labels are taken from the training data and are not
+hard-coded in the functions.</p>
+
+<p>With &alpha; = 0 the word probability is the maximum likelihood estimate, the
+fraction of the words in class c that are w. The problem is that a word seen with
+only one label gets probability 0 for the other label. Its log is &minus;&infin;,
+so one such word is enough to rule out that label for the whole document. With
+&alpha; = 1 every word in the
+vocabulary gets one imaginary occurrence in each class. This is the same idea as
+the MAP smoothing example in lecture 6.5, where m imaginary heads and m imaginary
+tails are added to the coin counts. I used &alpha; = 1 and did not tune it on the
+evaluation set.</p>
+
+
+<h2>Classifying new documents</h2>
+
+<p>The naive Bayes assumption is that the words in a document are conditionally
+independent given the label (lecture 6.2), so
+P(w<sub>1</sub>, &hellip;, w<sub>n</sub> | c) = P(w<sub>1</sub> | c) &hellip;
+P(w<sub>n</sub> | c). <code>score_doc_label(document, label, model)</code>
+returns the log of the joint probability of the words and the label:</p>
+
+<p>log P(c) + log P(w<sub>1</sub> | c) + &hellip; + log P(w<sub>n</sub> | c)</p>
+
+<p>A word that appears k times is added k times. <code>classify_nb</code> computes
+this score for each label and returns the label with the highest score. P(document)
+is the same for both labels, so this is the label with the highest posterior
+P(c | document), which is the MAP classifier from lecture 6.2.</p>
+
+<p>A word that was never seen in training is skipped in
+<code>score_doc_label</code>. It has no counts for either label, so it gives no
+information about the sentiment. For a document with such words the score is the
+log probability of the known words only.</p>
+
+<h3>Sanity check 1</h3>
+
+<table>
+<tr><th>Document</th><th>P(document, pos)</th><th>P(document, neg)</th></tr>
+<tr><td>['great']</td><td>0.00132</td><td>0.00053</td></tr>
+<tr><td>['bad']</td><td>0.00017</td><td>0.00045</td></tr>
+</table>
+
+<p>The probability of a positive document with just the word "great" is 0.00132,
+which is inside the 0.001 to 0.002 range the handout expects, and it is higher
+than the negative one. For "bad" the negative probability is higher.</p>
+
+<h3>Sanity check 2</h3>
+
+<p>"top-quality" is not in the training vocabulary. <code>score_doc_label</code>
+does not crash for ['a', 'top-quality', 'performance']. It returns &minus;12.81
+for pos and &minus;13.49 for neg, which are the log prior plus the terms for "a"
+and "performance" only.</p>
+
+<h3>Small documents</h3>
+
+<p><code>classify_nb</code> gives pos for ['great'], ['i', 'love', 'it'] and
+['a', 'top-quality', 'performance'], and neg for ['bad'] and
+['waste', 'of', 'money'], which is what I expected. ['not', 'bad'] is classified
+as neg. A reader would call it mildly positive, but "not" and "bad" are both more
+likely in negative reviews and the model scores them separately, so neg is the
+output this model should give. The same problem shows up in the error analysis.</p>
+
+
+<h2>Evaluating the classifier</h2>
+
+<p><code>classify_documents</code> runs <code>classify_nb</code> on every
+evaluation document and <code>accuracy</code> returns the fraction of guesses that
+match the true labels. The accuracy on the evaluation set is 0.8154, which is 1943
+of the 2383 documents. The two labels are close to balanced, so guessing the same
+label for every document would give about 0.5.</p>
+
+
+<h2>Error analysis</h2>
+
+<p>Of the 440 misclassified documents, 246 are positive reviews guessed as neg and
+194 are negative reviews guessed as pos. To find clear cases I followed the
+suggestion in the handout and looked at short documents where the classifier was
+confident in the wrong label. The evaluation set has 373 documents with 40 words
+or less, and 64 of them are misclassified. The 40 word limit is my own choice.</p>
+
+<p>For each of these 64 documents I computed the
+probability the model gives to its wrong guess,
+P(guess | doc) = 1 / (1 + exp(s<sub>true</sub> &minus; s<sub>guess</sub>)), where
+s<sub>true</sub> and s<sub>guess</sub> are the scores from
+<code>score_doc_label</code> for the true label and the guessed label. The script
+prints the 5 documents with the highest P(guess | doc) for each true label. For
+every word in them it also prints the word count times
+log P(w | pos) &minus; log P(w | neg). A positive value pushes the document
+towards pos and a negative value pushes it towards neg. Below I comment on 7 of
+the 10 printed documents.</p>
+
+<h3>Negation</h3>
+
+<blockquote>this was not a waste of brad 's time or mine . good job !</blockquote>
+
+<p>True label pos, guessed neg with P(neg | doc) = 0.9763. "waste" contributes
+&minus;2.35, which means the model's P(waste | neg) is about 10 times
+P(waste | pos). "not" contributes &minus;0.45 on its own, so it adds to the
+negative score when it should reverse the meaning of "waste". "job" (+0.91) and
+"good" (+0.11) are too weak to balance this.</p>
+
+<blockquote>was not impressed . narrow scoped , personal reflections , applications
+limited . i also read the male companion book wild at heart and was also not
+impressed</blockquote>
+
+<p>True label neg, guessed pos with P(pos | doc) = 0.9498. This is the opposite
+case. "impressed" appears twice and contributes +2.10 in total, and the two "not"
+only contribute &minus;0.89. Each word is scored separately, so the model cannot
+see that "not" belongs to "impressed".</p>
+
+<h3>Product names</h3>
+
+<blockquote>i bought zonealarm internet security suite for the included zonealarm
+pro firewall ( it cost much less that way ) . if i did n't already have norton
+antivirus , i 'd use the antivirus , too</blockquote>
+
+<p>True label pos, guessed neg with P(neg | doc) = 0.9997, the highest of all the
+short documents. There is no clear opinion word in this review. The decision comes
+from "zonealarm" (&minus;2.98 for two occurrences), "antivirus" (&minus;1.57 for
+two occurrences) and "norton" (&minus;1.39). These product words were more common
+in the negative training reviews, so the classifier treats them as negative
+evidence. That says something about the software reviews in the training set and
+nothing about this review. The repeated words are also counted twice, as if each
+occurrence were independent evidence, which is part of why the probability is so
+close to 1.</p>
+
+<h3>Praise and complaints in the same review</h3>
+
+<blockquote>excellent service , and the product worked extremely well . the only
+criticism i would have is the cost of postage . it was ridiculous , the product
+came in a big parcel , and inside was a dvd .</blockquote>
+
+<p>True label pos, guessed neg with P(neg | doc) = 0.9913. The reviewer is happy
+overall and has one complaint. "postage" (&minus;2.57) and "ridiculous"
+(&minus;2.04) outweigh "excellent" (+1.48). "service" also counts as negative
+(&minus;1.12) even though here it is "excellent service". The model adds up every
+word with the same weight wherever it is in the review, so it cannot tell that the
+complaint is a side remark. The same thing happens in the other direction for
+"boy , this is way too much to pay for a hood on this lens . it 's a great a lens ,
+but this is hardly worth the price" (true label neg, guessed pos with
+P(pos | doc) = 0.9112), where "lens" (+1.65), "great" (+0.88) and "hood" (+0.80)
+outweigh "pay" (&minus;0.86) and "hardly" (&minus;0.84).</p>
+
+<h3>Labels that look wrong</h3>
+
+<blockquote>this cd is awesome from beginning to end . i really enjoy listening to
+this type of music . this cd is a must have .</blockquote>
+
+<p>The label in the file is neg and the classifier guessed pos with
+P(pos | doc) = 0.9215. The text reads as a positive review. So does "this lifts
+your heart to god as you listen . beautifully done" (label neg, guessed pos with
+P(pos | doc) = 0.9457). I think the labels of these two reviews are wrong, or the
+rating did not match what the reviewer wrote, but I cannot check this from the
+data file. If that is right, they are counted as errors even though the guess is
+reasonable.</p>
+
+<p>The negation errors and the mixed reviews both come from scoring each word
+separately from the words around it. The product name error comes from what was in
+the training data, and the last two look like a problem with the labels and not
+with the classifier. These are only a few of the 440 errors, so I cannot say how
+common each type is.</p>
+
+
+<h2>Code</h2>
+
+<h3>Console output</h3>
+<pre>training documents: 9531 Counter({&#x27;pos&#x27;: 4847, &#x27;neg&#x27;: 4684})
+evaluation documents: 2383 Counter({&#x27;neg&#x27;: 1230, &#x27;pos&#x27;: 1153})
+vocabulary size: 52392
+P(pos) = 0.5086
+P(neg) = 0.4914
+
+sanity check 1
+[&#x27;great&#x27;] pos 0.0013212141496043825
+[&#x27;great&#x27;] neg 0.0005283997934747295
+[&#x27;bad&#x27;] pos 0.00017230368700664423
+[&#x27;bad&#x27;] neg 0.0004547440646873432
+
+sanity check 2
+top-quality in training vocabulary: False
+[&#x27;a&#x27;, &#x27;top-quality&#x27;, &#x27;performance&#x27;] pos -12.807858361140351
+[&#x27;a&#x27;, &#x27;top-quality&#x27;, &#x27;performance&#x27;] neg -13.486891735775352
+
+classify_nb on small documents
+[&#x27;great&#x27;] pos
+[&#x27;bad&#x27;] neg
+[&#x27;i&#x27;, &#x27;love&#x27;, &#x27;it&#x27;] pos
+[&#x27;waste&#x27;, &#x27;of&#x27;, &#x27;money&#x27;] neg
+[&#x27;a&#x27;, &#x27;top-quality&#x27;, &#x27;performance&#x27;] pos
+[&#x27;not&#x27;, &#x27;bad&#x27;] neg
+
+accuracy on the evaluation set: 0.8154
+misclassified: 440 of 2383
+true pos guessed neg: 246
+true neg guessed pos: 194
+
+evaluation documents with 40 words or less: 373
+misclassified ones: 64
+
+true label: pos  guess: neg  P(guess | doc) = 0.9997  words: 37
+i bought zonealarm internet security suite for the included zonealarm pro firewall ( it cost much less that way ) . if i did n&#x27;t already have norton antivirus , i &#x27;d use the antivirus , too
+towards neg: [(-2.98, &#x27;zonealarm&#x27;), (-1.57, &#x27;antivirus&#x27;), (-1.39, &#x27;norton&#x27;), (-0.5, &#x27;internet&#x27;)]
+towards pos: [(0.64, &#x27;suite&#x27;), (0.61, &#x27;included&#x27;), (0.35, &#x27;use&#x27;), (0.17, &#x27;(&#x27;)]
+not in training vocabulary: []
+
+true label: pos  guess: neg  P(guess | doc) = 0.9958  words: 35
+this movie is a reallllllllllllly scary movie . the only part i did n&#x27;t like was that pervert mikks in the beginning . be warned of grossness . that is all i need to say
+towards neg: [(-1.58, &#x27;warned&#x27;), (-1.39, &#x27;pervert&#x27;), (-0.52, &#x27;scary&#x27;), (-0.48, &#x27;did&#x27;)]
+towards pos: [(0.25, &#x27;is&#x27;), (0.24, &#x27;need&#x27;), (0.15, &#x27;part&#x27;), (0.11, &#x27;in&#x27;)]
+not in training vocabulary: [&#x27;reallllllllllllly&#x27;, &#x27;mikks&#x27;, &#x27;grossness&#x27;]
+
+true label: pos  guess: neg  P(guess | doc) = 0.9913  words: 40
+excellent service , and the product worked extremely well . the only criticism i would have is the cost of postage . it was ridiculous , the product came in a big parcel , and inside was a dvd .
+towards neg: [(-2.57, &#x27;postage&#x27;), (-2.04, &#x27;ridiculous&#x27;), (-1.12, &#x27;service&#x27;), (-0.62, &#x27;was&#x27;)]
+towards pos: [(1.48, &#x27;excellent&#x27;), (0.69, &#x27;parcel&#x27;), (0.44, &#x27;well&#x27;), (0.31, &#x27;and&#x27;)]
+not in training vocabulary: []
+
+true label: pos  guess: neg  P(guess | doc) = 0.9775  words: 37
+i needed this for my new macbook laptop that will give me apple and windows on the same machine . the laptop works fine , the pocketbook is thinner . you do what you have to do
+towards neg: [(-1.26, &#x27;apple&#x27;), (-0.94, &#x27;laptop&#x27;), (-0.69, &#x27;do&#x27;), (-0.68, &#x27;machine&#x27;)]
+towards pos: [(1.09, &#x27;macbook&#x27;), (0.45, &#x27;works&#x27;), (0.15, &#x27;and&#x27;), (0.14, &#x27;you&#x27;)]
+not in training vocabulary: [&#x27;pocketbook&#x27;]
+
+true label: pos  guess: neg  P(guess | doc) = 0.9763  words: 15
+this was not a waste of brad &#x27;s time or mine . good job !
+towards neg: [(-2.35, &#x27;waste&#x27;), (-1.51, &#x27;brad&#x27;), (-0.45, &#x27;not&#x27;), (-0.31, &#x27;was&#x27;)]
+towards pos: [(0.91, &#x27;job&#x27;), (0.11, &#x27;good&#x27;), (0.1, &quot;&#x27;s&quot;), (0.09, &#x27;of&#x27;)]
+not in training vocabulary: []
+
+true label: neg  guess: pos  P(guess | doc) = 0.9498  words: 28
+was not impressed . narrow scoped , personal reflections , applications limited . i also read the male companion book wild at heart and was also not impressed
+towards neg: [(-0.89, &#x27;not&#x27;), (-0.85, &#x27;male&#x27;), (-0.7, &#x27;reflections&#x27;), (-0.7, &#x27;scoped&#x27;)]
+towards pos: [(2.1, &#x27;impressed&#x27;), (1.18, &#x27;companion&#x27;), (1.0, &#x27;heart&#x27;), (0.9, &#x27;also&#x27;)]
+not in training vocabulary: []
+
+true label: neg  guess: pos  P(guess | doc) = 0.9457  words: 12
+this lifts your heart to god as you listen . beautifully done
+towards neg: [(-0.35, &#x27;god&#x27;), (-0.06, &#x27;to&#x27;), (-0.03, &#x27;.&#x27;), (-0.03, &#x27;this&#x27;)]
+towards pos: [(1.6, &#x27;beautifully&#x27;), (1.0, &#x27;heart&#x27;), (0.22, &#x27;listen&#x27;), (0.22, &#x27;as&#x27;)]
+not in training vocabulary: [&#x27;lifts&#x27;]
+
+true label: neg  guess: pos  P(guess | doc) = 0.9284  words: 18
+the mirror &#x27;s light is quite dim and the magnification ( 5x ) is inadequate for most purposes
+towards neg: [(-0.57, &#x27;inadequate&#x27;), (-0.41, &#x27;dim&#x27;), (0.08, &#x27;the&#x27;), (0.1, &quot;&#x27;s&quot;)]
+towards pos: [(0.63, &#x27;purposes&#x27;), (0.48, &#x27;light&#x27;), (0.41, &#x27;mirror&#x27;), (0.4, &#x27;5x&#x27;)]
+not in training vocabulary: []
+
+true label: neg  guess: pos  P(guess | doc) = 0.9215  words: 26
+this cd is awesome from beginning to end . i really enjoy listening to this type of music . this cd is a must have .
+towards neg: [(-0.18, &#x27;beginning&#x27;), (-0.13, &#x27;i&#x27;), (-0.11, &#x27;to&#x27;), (-0.09, &#x27;.&#x27;)]
+towards pos: [(1.17, &#x27;awesome&#x27;), (0.76, &#x27;enjoy&#x27;), (0.25, &#x27;is&#x27;), (0.19, &#x27;really&#x27;)]
+not in training vocabulary: []
+
+true label: neg  guess: pos  P(guess | doc) = 0.9112  words: 30
+boy , this is way too much to pay for a hood on this lens . it &#x27;s a great a lens , but this is hardly worth the price
+towards neg: [(-0.86, &#x27;pay&#x27;), (-0.84, &#x27;hardly&#x27;), (-0.3, &#x27;too&#x27;), (-0.16, &#x27;but&#x27;)]
+towards pos: [(1.65, &#x27;lens&#x27;), (0.88, &#x27;great&#x27;), (0.8, &#x27;hood&#x27;), (0.62, &#x27;price&#x27;)]
+not in training vocabulary: []</pre>
+
+<h3>naive_bayes.py</h3>
+<pre>&quot;&quot;&quot;
+SYDE 572 Assignment 4
+Naive Bayes sentiment classifier for the review data.
+&quot;&quot;&quot;
+
+from collections import Counter
+import numpy as np
+
+
+def read_documents(doc_file):
+    docs = []
+    labels = []
+    with open(doc_file, encoding=&#x27;utf-8&#x27;) as f:
+        for line in f:
+            words = line.strip().split()
+            docs.append(words[3:])
+            labels.append(words[1])
+    return docs, labels
+
+
+def train_nb(documents, labels, alpha=1):
+    n_docs = Counter(labels)
+    counts = {c: Counter() for c in n_docs}
+    for doc, c in zip(documents, labels):
+        counts[c].update(doc)
+
+    vocab = set()
+    for c in counts:
+        vocab.update(counts[c])
+    V = len(vocab)
+
+    log_prior = {}
+    log_prob = {}
+    for c in counts:
+        log_prior[c] = np.log(n_docs[c] / len(labels))
+        total = sum(counts[c].values())
+        # smoothing: add alpha to the count of every word
+        log_prob[c] = {}
+        for w in vocab:
+            log_prob[c][w] = np.log((counts[c][w] + alpha) / (total + alpha * V))
+
+    return log_prior, log_prob
+
+
+def score_doc_label(document, label, model):
+    log_prior, log_prob = model
+    score = log_prior[label]
+    for w in document:
+        # words that were never seen in training are skipped
+        if w in log_prob[label]:
+            score += log_prob[label][w]
+    return score
+
+
+def classify_nb(document, model):
+    log_prior, log_prob = model
+    scores = {}
+    for c in log_prior:
+        scores[c] = score_doc_label(document, c, model)
+    return max(scores, key=scores.get)
+
+
+def classify_documents(docs, model):
+    return [classify_nb(d, model) for d in docs]
+
+
+def accuracy(true_labels, guessed_labels):
+    correct = 0
+    for t, g in zip(true_labels, guessed_labels):
+        if t == g:
+            correct += 1
+    return correct / len(true_labels)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    all_docs, all_labels = read_documents(&#x27;all_sentiment_shuffled.txt&#x27;)
+
+    split_point = int(0.80 * len(all_docs))
+    train_docs = all_docs[:split_point]
+    train_labels = all_labels[:split_point]
+    eval_docs = all_docs[split_point:]
+    eval_labels = all_labels[split_point:]
+    print(&#x27;training documents:&#x27;, len(train_docs), Counter(train_labels))
+    print(&#x27;evaluation documents:&#x27;, len(eval_docs), Counter(eval_labels))
+
+    model = train_nb(train_docs, train_labels)
+    log_prior, log_prob = model
+    print(&#x27;vocabulary size:&#x27;, len(log_prob[&#x27;pos&#x27;]))
+    print(&#x27;P(pos) =&#x27;, round(float(np.exp(log_prior[&#x27;pos&#x27;])), 4))
+    print(&#x27;P(neg) =&#x27;, round(float(np.exp(log_prior[&#x27;neg&#x27;])), 4))
+
+    # ---- sanity check 1
+    print(&#x27;\nsanity check 1&#x27;)
+    for w in [&#x27;great&#x27;, &#x27;bad&#x27;]:
+        for c in [&#x27;pos&#x27;, &#x27;neg&#x27;]:
+            print([w], c, np.exp(score_doc_label([w], c, model)))
+
+    # --- sanity check 2
+    print(&#x27;\nsanity check 2&#x27;)
+    doc = [&#x27;a&#x27;, &#x27;top-quality&#x27;, &#x27;performance&#x27;]
+    print(&#x27;top-quality in training vocabulary:&#x27;, &#x27;top-quality&#x27; in log_prob[&#x27;pos&#x27;])
+    for c in [&#x27;pos&#x27;, &#x27;neg&#x27;]:
+        print(doc, c, score_doc_label(doc, c, model))
+
+    print(&#x27;\nclassify_nb on small documents&#x27;)
+    for doc in [[&#x27;great&#x27;], [&#x27;bad&#x27;], [&#x27;i&#x27;, &#x27;love&#x27;, &#x27;it&#x27;], [&#x27;waste&#x27;, &#x27;of&#x27;, &#x27;money&#x27;],
+                [&#x27;a&#x27;, &#x27;top-quality&#x27;, &#x27;performance&#x27;], [&#x27;not&#x27;, &#x27;bad&#x27;]]:
+        print(doc, classify_nb(doc, model))
+
+    # ------- evaluation
+    guesses = classify_documents(eval_docs, model)
+    acc = accuracy(eval_labels, guesses)
+    print(&#x27;\naccuracy on the evaluation set:&#x27;, round(acc, 4))
+    wrong = [i for i in range(len(eval_docs)) if guesses[i] != eval_labels[i]]
+    print(&#x27;misclassified:&#x27;, len(wrong), &#x27;of&#x27;, len(eval_docs))
+    print(&#x27;true pos guessed neg:&#x27;, sum(eval_labels[i] == &#x27;pos&#x27; for i in wrong))
+    print(&#x27;true neg guessed pos:&#x27;, sum(eval_labels[i] == &#x27;neg&#x27; for i in wrong))
+
+    # ------------ error analysis
+    # short misclassified documents, sorted by how sure the classifier was
+    errors = []
+    for i in wrong:
+        d = eval_docs[i]
+        if len(d) &lt;= 40:
+            s_true = score_doc_label(d, eval_labels[i], model)
+            s_guess = score_doc_label(d, guesses[i], model)
+            p_guess = 1 / (1 + np.exp(s_true - s_guess))
+            errors.append((p_guess, i))
+    errors.sort(reverse=True)
+    print(&#x27;\nevaluation documents with 40 words or less:&#x27;, sum(len(d) &lt;= 40 for d in eval_docs))
+    print(&#x27;misclassified ones:&#x27;, len(errors))
+
+    # the 5 worst ones for each true label
+    for label in [&#x27;pos&#x27;, &#x27;neg&#x27;]:
+        worst = [e for e in errors if eval_labels[e[1]] == label][:5]
+        for p_guess, i in worst:
+            d = eval_docs[i]
+            print(&#x27;\ntrue label:&#x27;, eval_labels[i], &#x27; guess:&#x27;, guesses[i],
+                  &#x27; P(guess | doc) =&#x27;, round(float(p_guess), 4), &#x27; words:&#x27;, len(d))
+            print(&#x27; &#x27;.join(d))
+            # log P(w|pos) - log P(w|neg) for each different word, times its count
+            diffs = []
+            for w, n in Counter(d).items():
+                if w in log_prob[&#x27;pos&#x27;]:
+                    diffs.append((round(float(n * (log_prob[&#x27;pos&#x27;][w] - log_prob[&#x27;neg&#x27;][w])), 2), w))
+            diffs.sort()
+            print(&#x27;towards neg:&#x27;, diffs[:4])
+            print(&#x27;towards pos:&#x27;, diffs[::-1][:4])
+            print(&#x27;not in training vocabulary:&#x27;, [w for w in d if w not in log_prob[&#x27;pos&#x27;]])</pre>
+
+</body>
+</html>
